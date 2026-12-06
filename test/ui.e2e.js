@@ -17,7 +17,7 @@ async function github(route) {
   if (GH.offline) return route.abort('internetdisconnected');
   if (m === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,PUT' } });
   if (req.headers()['authorization'] !== 'Bearer ' + GH.token) return json(401, { message: 'Bad credentials' });
-  const R = '/repos/rebeca/financas-dados';
+  const R = '/repos/ana/financas-dados';
   if (p === R) return json(200, { default_branch: 'main', permissions: { push: true } });
   if (p === R + '/git/trees/main') return Object.keys(GH.files).length ? json(200, { tree: Object.entries(GH.files).map(([path, f]) => ({ path, type: 'blob', sha: f.sha })) }) : json(409, { message: 'Git Repository is empty.' });
   if (p.startsWith(R + '/git/blobs/')) { const f = Object.values(GH.files).find(f => f.sha === p.split('/').pop()); return f ? json(200, { content: Buffer.from(f.content).toString('base64'), encoding: 'base64' }) : json(404, { message: 'Not Found' }); }
@@ -63,7 +63,7 @@ const ghDoc = p => GH.files['dados/' + p + '.json'] && JSON.parse(GH.files['dado
     await p.screenshot({ path: '/tmp/s-conectar-390.png', fullPage: true });
   });
   await step('chave errada mostra erro claro', async () => {
-    await p.fill('#crepo', 'rebeca/financas-dados'); await p.fill('#ctoken', 'github_pat_ERRADA_000000000000000');
+    await p.fill('#crepo', 'ana/financas-dados'); await p.fill('#ctoken', 'github_pat_ERRADA_000000000000000');
     await p.click('[data-a=connect]'); await p.waitForFunction(() => document.querySelector('#cerr').textContent);
     assert.match(await p.textContent('#cerr'), /Chave inválida/);
   });
@@ -113,8 +113,8 @@ const ghDoc = p => GH.files['dados/' + p + '.json'] && JSON.parse(GH.files['dado
     assert.deepEqual(parts.map(t => t.date).sort(), ['2027-01-15', '2027-02-15', '2027-03-15']);
   });
   await step('CSV do Nubank + OFX do Inter: casa a transferência e evita duplicata', async () => {
-    fs.writeFileSync(path.join(TMP, 'NU_9999_01JAN2027_31JAN2027.csv'), 'Data,Valor,Identificador,Descrição\n05/01/2027,-12.00,id-1,Uber *trip\n06/01/2027,-200.00,id-2,Transferência enviada pelo Pix - Rebeca - Inter\n07/01/2027,2000.00,id-3,Transferência recebida - Empresa X\n02/01/2027,-45.90,id-4,Almoço restaurante');
-    fs.writeFileSync(path.join(TMP, 'Extrato-Inter.ofx'), 'OFXHEADER:100\n<OFX><BANKTRANLIST><STMTTRN><TRNTYPE>CREDIT<DTPOSTED>20270106<TRNAMT>200,00<FITID>i1<MEMO>Pix recebido Rebeca</STMTTRN></BANKTRANLIST></OFX>');
+    fs.writeFileSync(path.join(TMP, 'NU_9999_01JAN2027_31JAN2027.csv'), 'Data,Valor,Identificador,Descrição\n05/01/2027,-12.00,id-1,Uber *trip\n06/01/2027,-200.00,id-2,Transferência enviada pelo Pix - Ana - Inter\n07/01/2027,2000.00,id-3,Transferência recebida - Empresa X\n02/01/2027,-45.90,id-4,Almoço restaurante');
+    fs.writeFileSync(path.join(TMP, 'Extrato-Inter.ofx'), 'OFXHEADER:100\n<OFX><BANKTRANLIST><STMTTRN><TRNTYPE>CREDIT<DTPOSTED>20270106<TRNAMT>200,00<FITID>i1<MEMO>Pix recebido Ana</STMTTRN></BANKTRANLIST></OFX>');
     await p.setInputFiles('input[type=file]', [path.join(TMP, 'NU_9999_01JAN2027_31JAN2027.csv'), path.join(TMP, 'Extrato-Inter.ofx')]);
     await p.waitForSelector('#intakefoot button[type=submit]');
     const note = await p.textContent('#intake .note'); console.log('      ', note.trim());
@@ -212,14 +212,14 @@ const ghDoc = p => GH.files['dados/' + p + '.json'] && JSON.parse(GH.files['dado
     const items = Object.values((ghDoc('tx/2027-01') || {}).items || {}).filter(x => !x._del);
     console.log('       GitHub: tx/2027-01 com', items.length, 'lançamentos;', Object.keys(GH.files).length, 'arquivos;', GH.puts, 'envios');
     assert.ok(items.some(x => /padaria/i.test(x.desc)));
-    assert.match(await p.textContent('#main'), /rebeca\/financas-dados/);
+    assert.match(await p.textContent('#main'), /ana\/financas-dados/);
   });
 
   // ---------- segundo aparelho ----------
   const B = await mk();
   await step('segundo aparelho conecta e vê os mesmos dados', async () => {
     await B.p.goto(URL0); await B.p.waitForSelector('#crepo');
-    await B.p.fill('#crepo', 'https://github.com/rebeca/financas-dados'); await B.p.fill('#ctoken', GH.token); await B.p.click('[data-a=connect]');
+    await B.p.fill('#crepo', 'https://github.com/ana/financas-dados'); await B.p.fill('#ctoken', GH.token); await B.p.click('[data-a=connect]');
     await B.p.waitForSelector('.hero .big', { timeout: 10000 });
     assert.equal((await allTx(B.p)).length, (await allTx()).length);
     await go('inicio');

@@ -134,7 +134,7 @@ test('isLikelyDup: same account, amount, 2 days, manual vs import', () => {
 });
 
 test('findTransferPair and mergeTransfer', () => {
-  const out = { id: 'o', date: '2027-01-10', amt: 20000, kind: 'out', from: 'nu', desc: 'Pix enviado Rebeca' };
+  const out = { id: 'o', date: '2027-01-10', amt: 20000, kind: 'out', from: 'nu', desc: 'Pix enviado Ana' };
   const pool = [{ id: 'i', date: '2027-01-11', amt: 20000, kind: 'in', to: 'inter', desc: 'Pix recebido' },
     { id: 'j', date: '2027-01-11', amt: 20000, kind: 'in', to: 'nu', desc: 'mesmo banco' }];
   const p = F.findTransferPair(out, pool);
@@ -258,6 +258,6 @@ test('toCSV escapes and orders', () => {
 
 test('guessAccount prefers file name over bank names inside descriptions', () => {
   const accs = [{ id: 'nu', name: 'Nubank', inst: 'Nubank', type: 'corrente' }, { id: 'nucc', name: 'Cartão Nubank', inst: 'Nubank', type: 'cartao' }, { id: 'inter', name: 'Inter', inst: 'Inter', type: 'corrente' }];
-  assert.equal(F.guessAccount(accs, 'NU_9_01JAN2027.csv', 'Data,Valor\n06/01/2027,-200,Pix - Rebeca - Inter'), 'nu');
+  assert.equal(F.guessAccount(accs, 'NU_9_01JAN2027.csv', 'Data,Valor\n06/01/2027,-200,Pix - Ana - Inter'), 'nu');
   assert.equal(F.guessAccount(accs, 'extrato.pdf', 'Banco Inter S.A. extrato'), 'inter');
 });
